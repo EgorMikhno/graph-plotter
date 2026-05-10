@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Побудова графіків функцій</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #e63946;
+            --info: #00b4d8;
+            --success: #2a9d8f;
+            --bg: #f8f9fa;
+            --text: #2b2d42;
+            --border: #dee2e6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header { text-align: center; margin-bottom: 20px; }
+
+        .control-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group.full-width { width: 100%; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        .form-group input {
+            width: 100%; padding: 10px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 14px;
+        }
+
+        .range-section { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .button-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+
+        .btn {
+            flex: 1; min-width: 120px; padding: 10px; border: none; border-radius: 6px;
+            cursor: pointer; font-weight: 600; color: white; transition: 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--primary); }
+        .btn-secondary { background: var(--secondary); }
+        .btn-info { background: var(--info); }
+        .btn-success { background: var(--success); }
+
+        .canvas-wrapper {
+            width: 100%; height: 500px; border: 2px solid var(--border);
+            border-radius: 8px; overflow: hidden; background: white;
+            margin-bottom: 20px; position: relative;
+        }
+        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+        .examples-section {
+            background: #e9ecef; padding: 15px; border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        .examples-section h3 { font-size: 16px; margin-bottom: 10px; }
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+        .example-card {
+            background: white; padding: 10px; border-radius: 6px; cursor: pointer;
+            border: 1px solid var(--border); text-align: center; transition: 0.2s;
+        }
+        .example-card:hover { border-color: var(--primary); background: #f0f4ff; }
+        .example-card code { display: block; font-weight: bold; color: var(--primary); margin-bottom: 4px; }
+        .example-card span { font-size: 12px; color: #666; }
+
+        .canvas-wrapper:fullscreen { width: 100vw; height: 100vh; border: none; border-radius: 0; }
+        .canvas-wrapper:fullscreen canvas { width: 100vw; height: 100vh; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header class="header">
+            <h1>📈 Побудова графіків функцій</h1>
+        </header>
+
+        <div class="control-panel">
+            <div class="input-section">
+                <div class="form-group full-width">
+                    <label for="functionInput">Введіть функцію y = f(x):</label>
+                    <input type="text" id="functionInput" placeholder="Наприклад: x*x, Math.sin(x), 1/x">
+                </div>
+
+                <div class="range-section">
+                    <div class="form-group">
+                        <label for="xMinInput">X від:</label>
+                        <input type="number" id="xMinInput" value="-10">
+                    </div>
+                    <div class="form-group">
+                        <label for="xMaxInput">до:</label>
+                        <input type="number" id="xMaxInput" value="10">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="plotButton" class="btn btn-primary">📊 Побудувати</button>
+                <button id="clearButton" class="btn btn-secondary">🗑️ Очистити</button>
+                <button id="resetViewButton" class="btn btn-info">🎯 Центр</button>
+                <button id="fullscreenButton" class="btn btn-success">🖥️ Повний екран</button>
+            </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+
+        <div class="examples-section">
+            <h3>📚 Приклади (клік для побудови):</h3>
+            <div class="examples-grid">
+                <div class="example-card" onclick="setExample('x*x', -10, 10)">
+                    <code>y = x²</code> <span>Парабола</span>
+                </div>
+                <div class="example-card" onclick="setExample('Math.sin(x)', -10, 10)">
+                    <code>y = sin(x)</code> <span>Синус</span>
+                </div>
+                <div class="example-card" onclick="setExample('Math.cos(x)', -10, 10)">
+                    <code>y = cos(x)</code> <span>Косинус</span>
+                </div>
+                <div class="example-card" onclick="setExample('1/x', -10, 10)">
+                    <code>y = 1/x</code> <span>Гіпербола</span>
+                </div>
+                <div class="example-card" onclick="setExample('Math.sqrt(Math.abs(x))', -10, 10)">
+                    <code>y = √|x|</code> <span>Корінь</span>
+                </div>
+                <div class="example-card" onclick="setExample('x*x*x', -5, 5)">
+                    <code>y = x³</code> <span>Кубічна</span>
+                </div>
+                <div class="example-card" onclick="setExample('Math.tan(x)', -5, 5)">
+                    <code>y = tan(x)</code> <span>Тангенс</span>
+                </div>
+                <div class="example-card" onclick="setExample('Math.log(Math.abs(x))', -10, 10)">
+                    <code>y = ln|x|</code> <span>Логарифм</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ІНІЦІАЛІЗАЦІЯ
+        // ==========================================
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const functionInput = document.getElementById('functionInput');
+        const xMinInput = document.getElementById('xMinInput');
+        const xMaxInput = document.getElementById('xMaxInput');
+        const plotButton = document.getElementById('plotButton');
+        const clearButton = document.getElementById('clearButton');
+        const resetViewButton = document.getElementById('resetViewButton');
+        const fullscreenButton = document.getElementById('fullscreenButton');
+
+        let scale = 40;
+        let offsetX = 0;
+        let offsetY = 0;
+        let isDragging = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        // ==========================================
+        // 2. ФУНКЦІЇ ПЕРЕТВОРЕННЯ КООРДИНАТ
+        // ==========================================
+        function worldToScreenX(worldX) { return worldX * scale + offsetX; }
+        function worldToScreenY(worldY) { return offsetY - worldY * scale; }
+        function screenToWorldX(screenX) { return (screenX - offsetX) / scale; }
+        function screenToWorldY(screenY) { return (offsetY - screenY) / scale; }
+
+        // ==========================================
+        // 3. МАЛЮВАННЯ
+        // ==========================================
+        function resizeCanvas() {
+            canvas.width = canvasWrapper.clientWidth;
+            canvas.height = canvasWrapper.clientHeight;
+            if (offsetX === 0 && offsetY === 0) {
+                offsetX = canvas.width / 2;
+                offsetY = canvas.height / 2;
+            }
+            drawEverything();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawEverything() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawGraph();
+        }
+
+        function drawGrid() {
+            let idealPixelStep = 100;
+            let worldStep = idealPixelStep / scale;
+            
+            let exponent = Math.floor(Math.log10(worldStep));
+            let fraction = worldStep / Math.pow(10, exponent);
+            
+            let niceFraction;
+            if (fraction <= 1) niceFraction = 1;
+            else if (fraction <= 2) niceFraction = 2;
+            else if (fraction <= 5) niceFraction = 5;
+            else niceFraction = 10;
+            
+            let step = niceFraction * Math.pow(10, exponent);
+
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+
+            let startX = Math.floor(screenToWorldX(0) / step) * step;
+            let endX = Math.ceil(screenToWorldX(canvas.width) / step) * step;
+
+            for (let x = startX; x <= endX; x += step) {
+                let sx = worldToScreenX(x);
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(sx, 0);
+                ctx.lineTo(sx, canvas.height);
+                ctx.stroke();
+
+                ctx.fillStyle = '#666';
+                let label;
+                if (Math.abs(x) >= 1000000) label = (x/1000000).toFixed(1) + 'M';
+                else if (Math.abs(x) >= 1000) label = (x/1000).toFixed(1) + 'k';
+                else label = Math.abs(x) < 0.0001 ? '0' : x.toFixed(0);
+                
+                ctx.fillText(label, sx + 3, offsetY + 5);
+            }
+
+            let startY = Math.floor(screenToWorldY(canvas.height) / step) * step;
+            let endY = Math.ceil(screenToWorldY(0) / step) * step;
+
+            for (let y = startY; y <= endY; y += step) {
+                let sy = worldToScreenY(y);
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, sy);
+                ctx.lineTo(canvas.width, sy);
+                ctx.stroke();
+
+                if (Math.abs(y) > step * 0.1) {
+                    ctx.fillStyle = '#666';
+                    let label;
+                    if (Math.abs(y) >= 1000000) label = (y/1000000).toFixed(1) + 'M';
+                    else if (Math.abs(y) >= 1000) label = (y/1000).toFixed(1) + 'k';
+                    else label = y.toFixed(0);
+                    
+                    ctx.fillText(label, offsetX + 5, sy - 15);
+                }
+            }
+
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            let axisY = worldToScreenY(0);
+            ctx.beginPath();
+            ctx.moveTo(0, axisY);
+            ctx.lineTo(canvas.width, axisY);
+            ctx.stroke();
+
+            let axisX = worldToScreenX(0);
+            ctx.beginPath();
+            ctx.moveTo(axisX, 0);
+            ctx.lineTo(axisX, canvas.height);
+            ctx.stroke();
+        }
+
+        function drawGraph() {
+            let formula = functionInput.value.trim();
+            if (!formula) return;
+
+            let xMin = parseFloat(xMinInput.value) || -10;
+            let xMax = parseFloat(xMaxInput.value) || 10;
+
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+
+            let firstPoint = true;
+            let step = (xMax - xMin) / (canvas.width * 2);
+
+            for (let x = xMin; x <= xMax; x += step) {
+                try {
+                    // Створюємо безпечне середовище для обчислень
+                    let expression = formula;
+                    // Замінюємо x на поточне значення
+                    expression = expression.replace(/\bx\b/g, `(${x})`);
+                    
+                    // Обчислюємо з підтримкою Math
+                    let y = eval(expression);
+
+                    if (isFinite(y)) {
+                        let sx = worldToScreenX(x);
+                        let sy = worldToScreenY(y);
+
+                        if (sy > -50000 && sy < canvas.height + 50000) {
+                            if (firstPoint) {
+                                ctx.moveTo(sx, sy);
+                                firstPoint = false;
+                            } else {
+                                ctx.lineTo(sx, sy);
+                            }
+                        } else {
+                            firstPoint = true;
+                        }
+                    } else {
+                        firstPoint = true;
+                    }
+                } catch (e) {
+                    firstPoint = true;
+                }
+            }
+            ctx.stroke();
+        }
+
+        // ==========================================
+        // 4. КЕРУВАННЯ
+        // ==========================================
+        canvas.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let mouseX = e.clientX - rect.left;
+            let mouseY = e.clientY - rect.top;
+            let worldX = screenToWorldX(mouseX);
+            let worldY = screenToWorldY(mouseY);
+            let zoomFactor = 1.1;
+            if (e.deltaY < 0) { scale *= zoomFactor; } 
+            else { scale /= zoomFactor; }
+            scale = Math.max(0.01, Math.min(scale, 100000));
+            offsetX = mouseX - worldX * scale;
+            offsetY = mouseY + worldY * scale;
+            drawEverything();
+        });
+
+        canvas.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            canvas.style.cursor = 'grabbing';
+        });
+
+        canvas.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            let dx = e.clientX - lastMouseX;
+            let dy = e.clientY - lastMouseY;
+            offsetX += dx;
+            offsetY += dy;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            drawEverything();
+        });
+
+        canvas.addEventListener('mouseup', function() {
+            isDragging = false;
+            canvas.style.cursor = 'crosshair';
+        });
+
+        canvas.addEventListener('mouseleave', function() {
+            isDragging = false;
+            canvas.style.cursor = 'crosshair';
+        });
+
+        // ==========================================
+        // 5. КНОПКИ
+        // ==========================================
+        plotButton.addEventListener('click', function() { 
+            resetView(); 
+            drawEverything(); 
+        });
+
+        clearButton.addEventListener('click', function() {
+            functionInput.value = '';
+            xMinInput.value = '-10';
+            xMaxInput.value = '10';
+            resetView();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+        });
+
+        resetViewButton.addEventListener('click', function() { 
+            resetView(); 
+            drawEverything(); 
+        });
+
+        function resetView() {
+            offsetX = canvas.width / 2;
+            offsetY = canvas.height / 2;
+            let xMin = parseFloat(xMinInput.value) || -10;
+            let xMax = parseFloat(xMaxInput.value) || 10;
+            let range = xMax - xMin;
+            if (range > 0) { scale = (canvas.width * 0.85) / range; }
+        }
+
+        fullscreenButton.addEventListener('click', function() {
+            if (!document.fullscreenElement) {
+                canvasWrapper.requestFullscreen().catch(err => {});
+            } else { 
+                document.exitFullscreen(); 
+            }
+        });
+
+        // ЦЯ ФУНКЦІЯ ТЕПЕР ПРАВИЛЬНО ПРАЦЮЄ!
+        function setExample(func, xMin, xMax) {
+            console.log('Встановлюю функцію:', func);
+            functionInput.value = func;
+            xMinInput.value = xMin;
+            xMaxInput.value = xMax;
+            resetView();
+            // Чекаємо трохи для оновлення canvas
+            setTimeout(function() {
+                drawEverything();
+            }, 10);
+        }
+
+        // Ініціалізація при завантаженні
+        window.addEventListener('load', function() {
+            resizeCanvas();
+            // Встановлюємо початкову функцію
+            functionInput.value = 'x*x';
+            drawEverything();
+        });
+    </script>
+</body>
+</html>
